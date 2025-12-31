@@ -2,11 +2,11 @@ import React from 'react';
 
 export const AuditTable = ({ logs }) => {
     return (
-        <div className="bg-dashboard-card rounded-xl border border-slate-700/50 overflow-hidden">
-            <div className="p-4 border-b border-slate-700/50">
+        <div className="bg-dashboard-card rounded-xl border border-slate-700/50 flex flex-col h-full overflow-hidden">
+            <div className="p-4 border-b border-slate-700/50 shrink-0">
                 <h3 className="font-medium text-white">Recent Audit Logs</h3>
             </div>
-            <div className="overflow-x-auto">
+            <div className="flex-1 overflow-auto custom-scrollbar">
                 <table className="w-full text-sm text-left">
                     <thead className="text-xs text-slate-400 uppercase bg-slate-800/50">
                         <tr>
@@ -33,8 +33,8 @@ export const AuditTable = ({ logs }) => {
                                 <td className="px-6 py-4 font-medium text-white">{log.metrics.biasScore}</td>
                                 <td className="px-6 py-4">
                                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${log.riskLevel === 'High' ? 'bg-red-500/10 text-red-500' :
-                                            log.riskLevel === 'Medium' ? 'bg-amber-500/10 text-amber-500' :
-                                                'bg-green-500/10 text-green-500'
+                                        log.riskLevel === 'Medium' ? 'bg-amber-500/10 text-amber-500' :
+                                            'bg-green-500/10 text-green-500'
                                         }`}>
                                         {log.riskLevel}
                                     </span>

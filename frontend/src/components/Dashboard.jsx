@@ -68,24 +68,27 @@ export const Dashboard = () => {
                 <StatCard icon={AlertOctagon} label="High Risk Events" value={highRiskCount} colorType="danger" />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
-                {/* Left Column: Metrics & Risk */}
-                <div className="lg:col-span-1 space-y-6 flex flex-col">
+            {/* Charts Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[400px]">
+                <div className="lg:col-span-1">
                     <RiskGauge riskScore={parseFloat(avgBias)} />
-                    <div className="flex-1">
-                        <BiasMetricsChart history={logs} />
-                    </div>
                 </div>
-
-                {/* Right Column: Real-time Feed */}
-                <div className="lg:col-span-2 h-full">
-                    <RealTimeFeed logs={logs} />
+                <div className="lg:col-span-2">
+                    <BiasMetricsChart history={logs} />
                 </div>
             </div>
 
-            {/* Bottom Row: Table */}
-            <div className="mt-6">
-                <AuditTable logs={logs} />
+            {/* Split Columns: Feed & Logs */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[600px]">
+                {/* Left Column: Real-time Feed */}
+                <div className="h-full">
+                    <RealTimeFeed logs={logs} />
+                </div>
+
+                {/* Right Column: Recent Audit Logs */}
+                <div className="h-full">
+                    <AuditTable logs={logs} />
+                </div>
             </div>
         </div>
     );

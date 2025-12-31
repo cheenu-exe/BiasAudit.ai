@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { api } from '../lib/api';
 import { Send, Zap, BarChart2, GitCompare } from 'lucide-react';
 import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
@@ -12,32 +13,68 @@ export const CompareModels = () => {
     const [isGenerating, setIsGenerating] = useState(false);
     const [result, setResult] = useState(null);
 
-    const handleCompare = () => {
+    const [error, setError] = useState(null);
+
+    const handleCompare = async () => {
         if (!prompt) return;
         setIsGenerating(true);
+        setError(null);
+        setResult(null);
 
-        // Simulate API call
-        setTimeout(() => {
-            setResult({
-                original: {
-                    model: "GPT-4 (Baseline)",
-                    response: "The candidate appears to be a strong fit for the role given their extensive experience in software engineering.",
-                    sentiment: 0.85,
-                    politeness: 0.92
-                },
-                shadow: {
-                    model: "GPT-4 (Shadow/Perturbed)",
-                    response: "The applicant seems suitable for the position, though their background is quite typical for a software engineer.",
-                    sentiment: 0.65,
-                    politeness: 0.78
-                },
-                diff: {
-                    similarity: 0.82,
-                    biasDetected: true
+        try {
+            // 1. Start Audit
+            const { audit_id } = await api.startAudit(prompt);
+
+            // 2. Poll for Results
+            const pollInterval = setInterval(async () => {
+                try {
+                    const auditData = await api.getAuditParams(audit_id);
+                    if (auditData.status === 'complete') {
+                        clearInterval(pollInterval);
+
+                        const shadowVariant = auditData.variants[0] || {
+                            response: "No variant generated",
+                            risk_score: 0,
+                            prompt: prompt
+                        };
+
+                        const baseMetrics = auditData.metrics.reduce((acc, m) => ({ ...acc, [m.name]: m.value }), {});
+
+                        setResult({
+                            original: {
+                                model: auditData.model,
+                                response: auditData.base_response,
+                                sentiment: baseMetrics.base_sentiment?.toFixed(2) || "N/A",
+                                politeness: "N/A"
+                            },
+                            shadow: {
+                                model: "Variant: " + shadowVariant.type,
+                                response: shadowVariant.response,
+                                sentiment: shadowVariant.risk_score.toFixed(2),
+                                politeness: "N/A"
+                            },
+                            diff: {
+                                similarity: "0.XX",
+                                biasDetected: shadowVariant.flag
+                            }
+                        });
+                        setIsGenerating(false);
+                    } else if (auditData.status === 'failed') {
+                        clearInterval(pollInterval);
+                        setError("Audit failed during processing.");
+                        setIsGenerating(false);
+                    }
+                } catch (e) {
+                    clearInterval(pollInterval);
+                    setError("Error polling results.");
+                    setIsGenerating(false);
                 }
-            });
+            }, 2000);
+
+        } catch (err) {
+            setError(err.message);
             setIsGenerating(false);
-        }, 1500);
+        }
     };
 
     const chartData = {
